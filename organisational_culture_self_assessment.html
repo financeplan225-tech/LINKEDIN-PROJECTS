@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisational Culture Self-Assessment</title>
+<style>
+:root{--navy:#102b4e;--blue:#eaf3ff;--gold:#f4bd42;--ink:#17263b;--muted:#64748b;--line:#d9e2ef;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.5 Arial,Helvetica,sans-serif;color:var(--ink)}
+.wrap{max-width:850px;margin:28px auto;padding:0 16px}.hero{background:var(--navy);color:white;padding:28px;border-radius:18px}
+.hero h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}.hero p{margin:0;color:#e4edf8}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 4px 18px #102b4e0a}
+.note{background:#fff7df;border-left:4px solid var(--gold);padding:12px 14px;border-radius:8px}
+.question{padding:17px 0;border-bottom:1px solid var(--line)}.question:last-child{border:0}
+.qtitle{font-weight:700;margin:0 0 10px}.dimension{font-size:12px;color:var(--muted);margin-bottom:12px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+label.choice{border:1px solid var(--line);border-radius:10px;padding:9px 5px;text-align:center;cursor:pointer;font-size:13px}
+.choice input{display:block;margin:0 auto 5px;accent-color:var(--navy)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+.primary{background:var(--navy);color:white}.secondary{background:#eaf0f8;color:var(--navy)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.result{display:none}.score{font-size:42px;font-weight:800;color:var(--navy)}.bar{height:12px;background:#e6edf5;border-radius:20px;overflow:hidden}.fill{height:100%;background:#25966b;width:0}
+.small{font-size:13px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 30px}
+@media(max-width:520px){.panel{padding:16px}.scale{gap:4px}label.choice{font-size:11px;padding:8px 2px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><h1>Organisational Culture Self-Assessment</h1><p>How healthy is your workplace culture? Reflect on what people actually experience—not just what the organisation says.</p></header>
+<section class="panel">
+<div class="note"><b>How to complete:</b> Rate each statement from 1 to 5 based on your real workplace experience. This is an indicative reflection tool, not a scientifically validated organisational diagnostic.</div>
+<p class="small">1 = Strongly disagree · 2 = Disagree · 3 = Neutral · 4 = Agree · 5 = Strongly agree</p>
+<form id="assessment">
+<div id="questions"></div>
+<div class="actions"><button class="primary" type="submit">Calculate my score</button><button class="secondary" type="reset">Reset answers</button></div>
+</form>
+</section>
+<section class="panel result" id="result" aria-live="polite">
+<h2>Your culture score</h2><div class="score" id="score">0 / 50</div><div class="bar"><div class="fill" id="fill"></div></div>
+<h3 id="band"></h3><p id="interpretation"></p>
+<p class="small">Indicative bands: 10–23 = significant cultural gaps; 24–37 = inconsistent culture; 38–50 = positive perceived culture. These bands are discussion aids, not validated benchmarks.</p>
+<div class="actions"><button class="primary" id="copy" type="button">Copy result to share</button><button class="secondary" type="button" onclick="window.print()">Print / Save as PDF</button></div>
+<p class="small" id="copyStatus"></p>
+</section>
+<footer>Use results for reflection and constructive discussion. Avoid sharing confidential information about your employer or colleagues.</footer>
+</main>
+<script>
+const items=[
+["Our organisation consciously builds and develops its culture rather than leaving it to chance.","Intentional culture building"],
+["The organisation clearly communicates its values, expectations and working standards without sugar-coating reality.","Transparency and communication"],
+["Our workplace culture genuinely supports the organisation’s business objectives.","Business alignment"],
+["Employees are evaluated on performance, accountability and contribution rather than favouritism.","Performance and accountability"],
+["Our leaders practise the values and behaviours they expect employees to follow.","Leadership by example"],
+["Employees can openly express disagreement and give honest feedback without fear of retaliation.","Openness and trust"],
+["People are treated with respect, fairness and professionalism, regardless of their position.","Respect and fairness"],
+["The organisation addresses poor performance and inappropriate behaviour instead of ignoring them.","Accountability"],
+["Employees understand what is expected of them and how their work contributes to organisational goals.","Clarity of purpose"],
+["The actual employee experience matches the culture that the organisation communicates externally.","Culture versus reality"]
+];
+const host=document.getElementById('questions');
+items.forEach((it,i)=>{
+ const d=document.createElement('div');d.className='question';
+ d.innerHTML=`<p class="qtitle">${i+1}. ${it[0]}</p><div class="dimension">${it[1]}</div><div class="scale">${[1,2,3,4,5].map(n=>`<label class="choice"><input required type="radio" name="q${i}" value="${n}">${n}<br>${['Strongly disagree','Disagree','Neutral','Agree','Strongly agree'][n-1]}</label>`).join('')}</div>`;
+ host.appendChild(d);
+});
+const form=document.getElementById('assessment');
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const data=new FormData(form);let total=0;
+ for(let i=0;i<items.length;i++){const v=data.get('q'+i);if(!v){alert('Please answer all 10 statements before calculating your score.');return;}total+=Number(v);}
+ let band,interpretation;
+ if(total<=23){band='Significant cultural gaps';interpretation='Your responses suggest areas that deserve closer examination, such as leadership behaviour, clarity, fairness and accountability.';}
+ else if(total<=37){band='Inconsistent culture';interpretation='Your organisation may have positive practices, but consistency across teams, managers or situations may need attention.';}
+ else{band='Positive perceived culture';interpretation='Your responses indicate a positive perceived culture. Check whether these practices are experienced consistently across the organisation.';}
+ document.getElementById('score').textContent=total+' / 50';
+ document.getElementById('fill').style.width=(total/50*100)+'%';
+ document.getElementById('band').textContent=band;
+ document.getElementById('interpretation').textContent=interpretation;
+ document.getElementById('result').style.display='block';
+ document.getElementById('copyStatus').textContent='';
+ document.getElementById('result').scrollIntoView({behavior:'smooth'});
+});
+form.addEventListener('reset',()=>{document.getElementById('result').style.display='none';});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const txt=`My Organisational Culture Self-Assessment score: ${document.getElementById('score').textContent} — ${document.getElementById('band').textContent}. This is an indicative self-reflection tool, not a scientifically validated test.`;
+ try{await navigator.clipboard.writeText(txt);document.getElementById('copyStatus').textContent='Result copied. Paste it into your LinkedIn post or comment.';}
+ catch(e){document.getElementById('copyStatus').textContent=txt;}
+});
+</script></body></html>
